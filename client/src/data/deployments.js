@@ -1,0 +1,41 @@
+export const deployments = [
+  {
+    venue: 'L&T Rubber Factory',
+    location: 'Ennore, Chennai',
+    sector: 'Industrial',
+    description: 'A special assignment supporting Chief Guest movement and transportation.',
+    image: '/9.jpeg',
+    imageAlt: 'Electric buggy at a formal industrial campus event',
+  },
+  {
+    venue: 'Mahindra World City (MWC)',
+    location: 'Chengalpattu',
+    sector: 'Integrated township',
+    description: 'Buggy rental services at a 1,550-acre integrated business and residential township.',
+    image: '/12.png',
+    imageAlt: 'Electric buggy carrying guests along a landscaped campus road',
+  },
+  {
+    venue: 'Kaldan Samudhra Palace',
+    location: 'Mahabalipuram',
+    sector: 'Hospitality',
+    description: 'Buggy rental services supporting guest transportation and mobility at this luxury property.',
+    image: '/4.jpeg',
+    imageAlt: 'Electric passenger buggy prepared for a guest event',
+  },
+  {
+    venue: 'Sheraton Grand Chennai Resort & Spa',
+    location: 'Mahabalipuram',
+    sector: 'Hospitality',
+    description: 'Guest movement and transportation support at this five-star luxury resort.',
+    image: '/3.jpeg',
+    imageAlt: 'Electric passenger buggy parked outdoors',
+  },
+  {
+    venue: 'Arulmigu Lakshmi Narasimha Swamy Temple',
+    sector: 'Institutional',
+    description: 'Buggy rental services supporting visitor movement and transportation.',
+    image: '/8.jpeg',
+    imageAlt: 'Electric buggy inside a busy public venue',
+  },
+];
