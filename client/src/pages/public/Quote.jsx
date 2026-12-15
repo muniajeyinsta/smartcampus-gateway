@@ -51,7 +51,7 @@ function QuotationContents({ titleId, details, estimate, count, days }) {
         </div>
         <div>
           <dt className="font-semibold text-brand">Transportation fee</dt>
-          <dd className="mt-1 text-ink-muted">To be confirmed based on pickup area, destination, distance and logistics.</dd>
+          <dd className="mt-1 text-ink-muted">To be confirmed based on destination, distance and logistics.</dd>
         </div>
         <div>
           <dt className="font-semibold text-brand">Estimated payable amount</dt>
@@ -101,7 +101,7 @@ export default function Quote() {
       <PageHero
         eyebrow="Personalized Rental Estimate"
         title="Tell Us What You Need. We'll Help Plan the Rest."
-        description="Share your vehicle requirements, rental dates and destination to request an indicative rental estimate. From a single vehicle to a larger event arrangement, each enquiry is reviewed before availability and final pricing are confirmed."
+      
       />
 
       <PageSection title="What Are You Planning?" description="Provide the rental details so we can review a suitable arrangement." tone="canvas">
@@ -141,10 +141,9 @@ export default function Quote() {
                 <p className="text-sm leading-relaxed text-ink-muted sm:col-span-2">
                   For a one-day rental, enter the same date for both the start and end dates. This is counted as one rental day.
                 </p>
-                <FormField label="Pickup / Vehicle Origin" name="Pickup / Vehicle Origin" required />
                 <FormField label="Rental Destination" name="Rental Destination" required />
                 <p className="text-sm leading-relaxed text-ink-muted sm:col-span-2">
-                  Buggy transportation is an additional charge, quoted separately based on the pickup area, destination, distance and logistics. It is not included in the rental estimate.
+                  Buggy transportation is an additional charge, quoted separately based on the destination, distance and logistics. It is not included in the rental estimate.
                 </p>
                 <FormSelect label="Driver Requirement" name="Driver Requirement" options={['Driver required', 'Driver not required', 'Please discuss']} required />
                 <FormField label="Full Name" name="Full Name" required autoComplete="name" />
@@ -176,8 +175,7 @@ export default function Quote() {
             )}
             <p className="mt-6 text-sm leading-relaxed text-ink-muted">
               The actual quotation may vary by vehicle model, seating capacity, quantity, rental duration and specific requirements.
-              An additional transportation charge applies and is calculated separately based on the pickup area, destination,
-              distance and logistics.
+              An additional transportation charge applies and is calculated separately based on the destination, distance and logistics.
             </p>
             <p className="mt-4 text-xs leading-relaxed text-ink-muted">
               This indicative estimate is not a final offer or booking confirmation. Availability and final pricing require review and confirmation by Smart Campus Services. Monthly, quarterly and long-term rentals require customized pricing.
