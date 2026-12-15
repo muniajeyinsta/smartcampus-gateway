@@ -16,8 +16,8 @@ export default function Footer() {
 
   return (
     <footer className="bg-brand text-white">
-      <div className="page-x grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-4">
-        <div>
+      <div className="page-x grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-5">
+        <div className="min-w-0 sm:col-span-2 lg:col-span-2">
           <BrandLogo inverse />
           <p className="mt-3 max-w-xs text-sm leading-relaxed text-white/70">
             {config.tagline} Electric buggy and golf cart rental solutions for weddings, resorts,
@@ -25,7 +25,7 @@ export default function Footer() {
           </p>
           <p className="mt-3 text-sm text-white/70">Based in Chennai, Tamil Nadu. Accepting rental enquiries across India.</p>
         </div>
-        <div>
+        <div className="min-w-0">
           <h2 className="font-semibold">Quick Links</h2>
           <nav aria-label="Footer quick links" className="mt-4 grid gap-2 text-sm text-white/80">
             {navigationItems.map((item) => (
@@ -33,13 +33,13 @@ export default function Footer() {
             ))}
           </nav>
         </div>
-        <div>
+        <div className="min-w-0">
           <h2 className="font-semibold">Rental Solutions</h2>
           <nav aria-label="Rental solutions" className="mt-4 grid gap-2 text-sm text-white/80">
             {rentalSolutions.map(([label, path]) => <Link key={label} to={path} className="hover:text-brand-accent">{label}</Link>)}
           </nav>
         </div>
-        <div>
+        <div className="min-w-0">
           <h2 className="font-semibold">Get in Touch</h2>
           <div className="mt-4 space-y-2 text-sm text-white/80">
             <p>Phone / WhatsApp: <a href={`tel:${config.phone.replace(/\s/g, '')}`} className="hover:text-brand-accent">{config.phone}</a></p>

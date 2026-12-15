@@ -1,8 +1,9 @@
 import Button from '../../components/common/Button.jsx';
-import WhatsAppEnquiryForm, { FormField, FormSelect } from '../../components/common/WhatsAppEnquiryForm.jsx';
+import EmailEnquiryForm from '../../components/common/EmailEnquiryForm.jsx';
+import { FormField, FormSelect } from '../../components/common/WhatsAppEnquiryForm.jsx';
 import { PageHero, PageSection, PublicPage } from '../../components/common/PublicPage.jsx';
 import { config, whatsappLink } from '../../utils/config.js';
-import { Globe2, MapPin, Phone } from 'lucide-react';
+import { Globe2, MapPin } from 'lucide-react';
 
 function ContactIcon({ children, className = '' }) {
   return (
@@ -115,7 +116,7 @@ export default function Contact() {
               Share a few details about your requirement. Our team can review your enquiry and get in touch to discuss next steps.
             </p>
             <div className="mt-8">
-              <WhatsAppEnquiryForm buttonLabel="Prepare Enquiry">
+              <EmailEnquiryForm buttonLabel="Send Enquiry">
                 <div className="grid gap-5 sm:grid-cols-2">
                   <FormField label="Full Name" name="Full Name" required autoComplete="name" />
                   <FormField label="Phone Number" name="Phone Number" type="tel" required autoComplete="tel" />
@@ -137,7 +138,7 @@ export default function Contact() {
                     <FormField label="Additional Requirements" name="Additional Requirements" type="textarea" />
                   </div>
                 </div>
-              </WhatsAppEnquiryForm>
+              </EmailEnquiryForm>
             </div>
           </div>
         </div>

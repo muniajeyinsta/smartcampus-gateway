@@ -13,12 +13,12 @@ export default function Header() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-canvas/90 backdrop-blur">
-      <div className="page-x flex h-[76px] items-center justify-between md:h-20">
+      <div className="page-x flex h-24 items-center justify-between sm:h-28">
         <Link to="/" aria-label={`${config.brand} home`}>
           <BrandLogo />
         </Link>
 
-        <nav className="hidden items-center gap-8 lg:flex" aria-label="Main">
+        <nav className="hidden items-center gap-3 lg:ml-4 lg:flex xl:ml-8 xl:gap-5" aria-label="Main">
           {navigationItems.map((item) => (
             <NavLink key={item.label} to={item.path ? `/${item.path}` : '/'} end={!item.path} className={linkCls}>
               {item.label}

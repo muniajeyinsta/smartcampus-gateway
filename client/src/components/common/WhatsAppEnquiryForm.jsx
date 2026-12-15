@@ -42,7 +42,7 @@ export function FormSelect({ label, name, options, required = false }) {
   );
 }
 
-export default function WhatsAppEnquiryForm({ children, buttonLabel = 'Prepare WhatsApp Enquiry' }) {
+export default function WhatsAppEnquiryForm({ children, buttonLabel = 'Prepare WhatsApp Enquiry', formRef }) {
   const [messageLink, setMessageLink] = useState('');
   const [error, setError] = useState('');
 
@@ -65,7 +65,7 @@ export default function WhatsAppEnquiryForm({ children, buttonLabel = 'Prepare W
   }
 
   return (
-    <form onSubmit={prepareMessage} className="space-y-6">
+    <form ref={formRef} onSubmit={prepareMessage} className="space-y-6">
       {children}
       <button type="submit" className="inline-flex items-center justify-center rounded-sm bg-brand px-6 py-3 font-semibold text-white transition-colors hover:bg-brand-secondary">
         {buttonLabel}

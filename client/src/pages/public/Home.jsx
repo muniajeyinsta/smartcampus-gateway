@@ -42,7 +42,7 @@ export default function Home() {
           <div className="lg:col-span-6">
             <p className="inline-flex items-center gap-2 rounded-full border border-brand-accent/60 bg-white px-4 py-1.5 text-sm text-brand-secondary">
               <span className="h-2 w-2 rounded-full bg-brand-accent" />
-              Electric mobility solutions
+              <span>Electric mobility solutions</span>
             </p>
             <h1 className="mt-7 text-5xl leading-[1.04] md:text-7xl">{config.tagline}</h1>
             <p className="mt-6 max-w-lg text-lg leading-relaxed text-ink-muted">

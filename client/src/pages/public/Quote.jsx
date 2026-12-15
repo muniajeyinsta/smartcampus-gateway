@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import Button from '../../components/common/Button.jsx';
 import WhatsAppEnquiryForm, { FormField, FormSelect } from '../../components/common/WhatsAppEnquiryForm.jsx';
 import { PageHero, PageSection, PublicPage } from '../../components/common/PublicPage.jsx';
@@ -24,19 +25,76 @@ function getRentalDays(startDate, endDate) {
   return Math.floor((end.getTime() - start.getTime()) / 86400000) + 1;
 }
 
+function formatDate(date) {
+  return new Intl.DateTimeFormat('en-IN', {
+    dateStyle: 'long',
+    timeZone: 'UTC',
+  }).format(new Date(`${date}T00:00:00Z`));
+}
+
+function QuotationContents({ titleId, details, estimate, count, days }) {
+  return (
+    <>
+      <h2 id={titleId} className="text-2xl">Rental Quotation</h2>
+      <dl className="quotation-details-grid mt-5 grid gap-x-5 gap-y-3 text-sm">
+        {details.map(([label, value]) => (
+          <div key={label} className="min-w-0">
+            <dt className="font-semibold text-brand">{label}</dt>
+            <dd className="mt-1 whitespace-pre-wrap break-words text-ink-muted">{value}</dd>
+          </div>
+        ))}
+      </dl>
+      <dl className="quotation-costs mt-6 space-y-3 border-t border-line pt-4 text-sm">
+        <div>
+          <dt className="font-semibold text-brand">Rental amount</dt>
+          <dd className="mt-1 text-ink-muted">{estimate} for {count} {count === 1 ? 'buggy' : 'buggies'} ({days} day{days === 1 ? '' : 's'})</dd>
+        </div>
+        <div>
+          <dt className="font-semibold text-brand">Transportation fee</dt>
+          <dd className="mt-1 text-ink-muted">To be confirmed based on pickup area, destination, distance and logistics.</dd>
+        </div>
+        <div>
+          <dt className="font-semibold text-brand">Estimated payable amount</dt>
+          <dd className="mt-1 text-ink-muted">{estimate} rental amount + transportation fee to be confirmed.</dd>
+        </div>
+      </dl>
+    </>
+  );
+}
+
 export default function Quote() {
   const [negotiationOpen, setNegotiationOpen] = useState(false);
+  const [quotationOpen, setQuotationOpen] = useState(false);
+  const [quotationDetails, setQuotationDetails] = useState([]);
   const [buggyCount, setBuggyCount] = useState('1');
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
+  const formRef = useRef(null);
   const days = getRentalDays(startDate, endDate);
   const count = Number(buggyCount);
   const hasEstimate = Number.isInteger(count) && count > 0 && days > 0;
+  const rentalTotal = hasEstimate ? count * days * 10000 : 0;
   const estimate = hasEstimate
-    ? new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(count * days * 10000)
+    ? new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(rentalTotal)
     : null;
   const description = 'Request an indicative electric buggy or golf cart rental estimate based on your requirements.';
   const whatsapp = whatsappLink('Hello, I would like to discuss a customized electric buggy rental quotation.');
+
+  function openQuotation() {
+    const formData = new FormData(formRef.current);
+    const details = Array.from(formData.entries())
+      .filter(([, value]) => String(value).trim())
+      .map(([label, value]) => {
+        const text = String(value);
+        return [
+          label,
+          label === 'Rental Start Date' || label === 'Rental End Date' ? formatDate(text) : text,
+        ];
+      });
+
+    setQuotationDetails(details);
+    setQuotationOpen(true);
+  }
 
   return (
     <PublicPage title="Get an Instant Quote" description={description} path="/quote">
@@ -49,7 +107,7 @@ export default function Quote() {
       <PageSection title="What Are You Planning?" description="Provide the rental details so we can review a suitable arrangement." tone="canvas">
         <div className="grid gap-8 lg:grid-cols-[1.4fr_0.6fr]">
           <div className="border border-line bg-white p-6 md:p-8">
-            <WhatsAppEnquiryForm buttonLabel="Proceed with Booking Request">
+            <WhatsAppEnquiryForm buttonLabel="Proceed with Booking Request" formRef={formRef}>
               <div className="grid gap-5 sm:grid-cols-2">
                 <FormSelect label="Purpose of Rental" name="Purpose of Rental" options={rentalPurposes} required />
                 <FormField
@@ -77,10 +135,17 @@ export default function Quote() {
                   type="date"
                   required
                   value={endDate}
+                  min={startDate || undefined}
                   onChange={(event) => setEndDate(event.target.value)}
                 />
+                <p className="text-sm leading-relaxed text-ink-muted sm:col-span-2">
+                  For a one-day rental, enter the same date for both the start and end dates. This is counted as one rental day.
+                </p>
                 <FormField label="Pickup / Vehicle Origin" name="Pickup / Vehicle Origin" required />
                 <FormField label="Rental Destination" name="Rental Destination" required />
+                <p className="text-sm leading-relaxed text-ink-muted sm:col-span-2">
+                  Buggy transportation is an additional charge, quoted separately based on the pickup area, destination, distance and logistics. It is not included in the rental estimate.
+                </p>
                 <FormSelect label="Driver Requirement" name="Driver Requirement" options={['Driver required', 'Driver not required', 'Please discuss']} required />
                 <FormField label="Full Name" name="Full Name" required autoComplete="name" />
                 <FormField label="Phone Number" name="Phone Number" type="tel" required autoComplete="tel" />
@@ -102,7 +167,7 @@ export default function Quote() {
                 <p className="text-sm font-semibold text-brand">Indicative starting rental estimate</p>
                 <p className="mt-2 text-2xl font-semibold text-brand">{estimate}</p>
                 <p className="mt-2 text-xs leading-relaxed text-ink-muted">
-                  Based on {count} buggy{count === 1 ? '' : 's'} for {days} calendar day{days === 1 ? '' : 's'} at the starting daily rate.
+                  Based on {count} {count === 1 ? 'buggy' : 'buggies'} for {days} calendar day{days === 1 ? '' : 's'} at the starting daily rate.
                 </p>
               </div>
             )}
@@ -111,17 +176,64 @@ export default function Quote() {
             )}
             <p className="mt-6 text-sm leading-relaxed text-ink-muted">
               The actual quotation may vary by vehicle model, seating capacity, quantity, rental duration and specific requirements.
-              Transportation is calculated separately based on origin, destination and logistics.
+              An additional transportation charge applies and is calculated separately based on the pickup area, destination,
+              distance and logistics.
             </p>
             <p className="mt-4 text-xs leading-relaxed text-ink-muted">
               This indicative estimate is not a final offer or booking confirmation. Availability and final pricing require review and confirmation by Smart Campus Services. Monthly, quarterly and long-term rentals require customized pricing.
             </p>
-            <Button type="button" onClick={() => window.print()} variant="secondary" className="mt-6 print:hidden">
+            <Button
+              type="button"
+              onClick={openQuotation}
+              variant="secondary"
+              className="mt-6 print:hidden"
+              disabled={!hasEstimate}
+            >
               Save Quotation / Print
             </Button>
+            {!hasEstimate && (
+              <p className="mt-3 text-xs text-ink-muted">Enter a valid buggy quantity and rental date range to prepare a quotation.</p>
+            )}
           </aside>
         </div>
       </PageSection>
+
+      {quotationOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-ink/60 p-4">
+          <section
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="quotation-preview-title"
+            className="w-full max-w-lg bg-white p-6 shadow-lift md:p-8"
+          >
+            <div className="quotation-preview">
+              <QuotationContents
+                titleId="quotation-preview-title"
+                details={quotationDetails}
+                estimate={estimate}
+                count={count}
+                days={days}
+              />
+            </div>
+            <div className="mt-8 flex flex-wrap gap-3 print:hidden">
+              <Button type="button" onClick={() => window.print()}>Print / Save as PDF</Button>
+              <Button type="button" variant="secondary" onClick={() => setQuotationOpen(false)}>Close</Button>
+            </div>
+          </section>
+        </div>
+      )}
+      {quotationOpen && createPortal(
+        <div id="print-quotation" className="quotation-print" aria-hidden="true">
+          <QuotationContents
+            titleId="quotation-print-title"
+            details={quotationDetails}
+            estimate={estimate}
+            count={count}
+            days={days}
+          />
+        </div>,
+        document.body
+      )}
 
       <PageSection title="Have a Different Budget in Mind?" description="Every requirement is different. Share a budget or additional details and our team can review your request. Submission does not guarantee a discount or booking approval.">
         <button

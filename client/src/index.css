@@ -131,3 +131,53 @@
   .section { @apply py-20 md:py-28; }
   .page-x { @apply mx-auto w-full max-w-page px-5 md:px-8; }
 }
+
+#print-quotation {
+  display: none;
+}
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 12mm;
+  }
+
+  body > #root {
+    display: none !important;
+  }
+
+  body > #print-quotation {
+    display: block !important;
+    width: 100%;
+    background: #fff !important;
+    color: #000 !important;
+    font: 9pt Arial, sans-serif;
+  }
+
+  #print-quotation h2 {
+    margin: 0 0 6mm;
+    font-size: 17pt;
+  }
+
+  #print-quotation .quotation-details-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 3mm 8mm;
+  }
+
+  #print-quotation .quotation-details-grid > div,
+  #print-quotation .quotation-costs > div {
+    break-inside: avoid;
+    overflow-wrap: anywhere;
+  }
+
+  #print-quotation .quotation-costs {
+    margin-top: 5mm;
+    padding-top: 4mm;
+  }
+
+  #print-quotation,
+  #print-quotation * {
+    color: #000 !important;
+  }
+}
