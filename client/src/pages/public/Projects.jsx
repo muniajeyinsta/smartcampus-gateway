@@ -19,11 +19,6 @@ export default function Projects() {
           Photos are selected from supplied company imagery and may not depict the exact named venue.
         </p>
       </PageSection>
-      <PageSection title="What Our Customers Say." description="Customer experiences matter to us. Verified testimonials will be featured here after they are supplied and approved." >
-        <div className="rounded-sm border border-line bg-canvas p-6 text-sm text-ink-muted">
-          Customer testimonials will be featured here once verified.
-        </div>
-      </PageSection>
       <PageSection title="Have an Event or Project Coming Up?" description="Let’s discuss how electric buggy rentals can make passenger transportation easier at your next event or location." tone="mint">
         <Button to="/quote">Plan Your Rental</Button>
       </PageSection>

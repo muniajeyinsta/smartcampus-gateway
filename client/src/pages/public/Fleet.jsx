@@ -3,24 +3,24 @@ import { InfoCard, PageHero, PageSection, PublicPage } from '../../components/co
 
 const vehicles = [
   {
-    title: '6-Seater Electric Buggy',
+    title: '4-Seater Electric Buggy',
     description: 'A compact passenger transportation option suitable for guest movement and internal mobility across smaller spaces and event venues.',
     suitable: 'Weddings, resorts, residential communities and visitor transportation.',
-    image: '/2.jpeg',
+    image: '/4seat.png',
     imageAlt: 'Passenger buggy photographed on a residential street',
   },
   {
-    title: '8-Seater Electric Buggy',
+    title: '6-Seater Electric Buggy',
     description: 'A higher-capacity passenger configuration designed for locations that require transportation for larger groups.',
     suitable: 'Large events, hospitality properties, corporate campuses and residential communities.',
-    image: '/6.jpeg',
+    image: '/6seat.png',
     imageAlt: 'Side view of an electric passenger buggy',
   },
   {
-    title: 'Larger Seating Configurations',
+    title: '8-Seater Electric Buggy',
     description: 'Additional seating configurations may be arranged for larger passenger groups, subject to vehicle availability.',
     suitable: 'Large-scale events, expansive campuses and customized transportation requirements.',
-    image: '/10.jpeg',
+    image: '/8seat.png',
     imageAlt: 'Extended electric passenger buggy with multiple rows of seating',
   },
 ];

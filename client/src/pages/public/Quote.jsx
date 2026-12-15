@@ -101,7 +101,7 @@ export default function Quote() {
       <PageHero
         eyebrow="Personalized Rental Estimate"
         title="Tell Us What You Need. We'll Help Plan the Rest."
-      
+        description="Share your vehicle requirements, rental dates and destination to request an indicative rental estimate. From a single vehicle to a larger event arrangement, each enquiry is reviewed before availability and final pricing are confirmed."
       />
 
       <PageSection title="What Are You Planning?" description="Provide the rental details so we can review a suitable arrangement." tone="canvas">
