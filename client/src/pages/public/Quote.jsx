@@ -1,9 +1,11 @@
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { createPortal } from 'react-dom';
 import Button from '../../components/common/Button.jsx';
 import WhatsAppEnquiryForm, { FormField, FormSelect } from '../../components/common/WhatsAppEnquiryForm.jsx';
 import { PageHero, PageSection, PublicPage } from '../../components/common/PublicPage.jsx';
+import { sendQuoteEnquiry } from '../../services/email.js';
 import { config, whatsappLink } from '../../utils/config.js';
+import { formatDateMmDdYyyy } from '../../utils/date.js';
 
 const rentalPurposes = [
   'Wedding / Event',
@@ -23,13 +25,6 @@ function getRentalDays(startDate, endDate) {
   const end = new Date(`${endDate}T00:00:00Z`);
   if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime()) || end < start) return 0;
   return Math.floor((end.getTime() - start.getTime()) / 86400000) + 1;
-}
-
-function formatDate(date) {
-  return new Intl.DateTimeFormat('en-IN', {
-    dateStyle: 'long',
-    timeZone: 'UTC',
-  }).format(new Date(`${date}T00:00:00Z`));
 }
 
 function QuotationContents({ titleId, details, estimate, count, days }) {
@@ -66,10 +61,11 @@ export default function Quote() {
   const [negotiationOpen, setNegotiationOpen] = useState(false);
   const [quotationOpen, setQuotationOpen] = useState(false);
   const [quotationDetails, setQuotationDetails] = useState([]);
+  const [emailStatus, setEmailStatus] = useState({ state: 'idle', message: '' });
+  const [isSending, setIsSending] = useState(false);
   const [buggyCount, setBuggyCount] = useState('1');
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
-  const formRef = useRef(null);
   const days = getRentalDays(startDate, endDate);
   const count = Number(buggyCount);
   const hasEstimate = Number.isInteger(count) && count > 0 && days > 0;
@@ -80,20 +76,36 @@ export default function Quote() {
   const description = 'Request an indicative electric buggy or golf cart rental estimate based on your requirements.';
   const whatsapp = whatsappLink('Hello, I would like to discuss a customized electric buggy rental quotation.');
 
-  function openQuotation() {
-    const formData = new FormData(formRef.current);
-    const details = Array.from(formData.entries())
+  async function handleQuoteSubmit(event) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const details = Array.from(new FormData(form).entries())
       .filter(([, value]) => String(value).trim())
       .map(([label, value]) => {
         const text = String(value);
         return [
           label,
-          label === 'Rental Start Date' || label === 'Rental End Date' ? formatDate(text) : text,
+          label === 'Rental Start Date' || label === 'Rental End Date' ? formatDateMmDdYyyy(text) : text,
         ];
       });
-
     setQuotationDetails(details);
     setQuotationOpen(true);
+    setEmailStatus({ state: 'sending', message: 'Sending your rental request by email…' });
+    setIsSending(true);
+
+    try {
+      await sendQuoteEnquiry(form, { estimate, count, days });
+      setEmailStatus({ state: 'success', message: 'Your quote request has been sent to Smart Campus Services.' });
+    } catch (sendError) {
+      setEmailStatus({
+        state: 'error',
+        message: sendError instanceof Error
+          ? sendError.message
+          : 'We could not email your quote request. Close this window and try submitting again.',
+      });
+    } finally {
+      setIsSending(false);
+    }
   }
 
   return (
@@ -101,13 +113,12 @@ export default function Quote() {
       <PageHero
         eyebrow="Personalized Rental Estimate"
         title="Tell Us What You Need. We'll Help Plan the Rest."
-        description="Share your vehicle requirements, rental dates and destination to request an indicative rental estimate. From a single vehicle to a larger event arrangement, each enquiry is reviewed before availability and final pricing are confirmed."
       />
 
       <PageSection title="What Are You Planning?" description="Provide the rental details so we can review a suitable arrangement." tone="canvas">
         <div className="grid gap-8 lg:grid-cols-[1.4fr_0.6fr]">
           <div className="border border-line bg-white p-6 md:p-8">
-            <WhatsAppEnquiryForm buttonLabel="Proceed with Booking Request" formRef={formRef}>
+            <form onSubmit={handleQuoteSubmit} className="space-y-6">
               <div className="grid gap-5 sm:grid-cols-2">
                 <FormSelect label="Purpose of Rental" name="Purpose of Rental" options={rentalPurposes} required />
                 <FormField
@@ -119,7 +130,7 @@ export default function Quote() {
                   value={buggyCount}
                   onChange={(event) => setBuggyCount(event.target.value)}
                 />
-                <FormSelect label="Seating Capacity" name="Seating Capacity" options={['6-Seater', '8-Seater', 'Larger configuration', 'Not sure']} required />
+                <FormSelect label="Seating Capacity" name="Seating Capacity" options={['4-Seater', '6-Seater', '8-Seater', 'Not sure']} required />
                 <FormSelect label="Rental Duration" name="Rental Duration" options={rentalDurations} required />
                 <FormField
                   label="Rental Start Date"
@@ -153,7 +164,17 @@ export default function Quote() {
                   <FormField label="Additional Requirements" name="Additional Requirements" type="textarea" />
                 </div>
               </div>
-            </WhatsAppEnquiryForm>
+              <button
+                type="submit"
+                disabled={!hasEstimate || isSending}
+                className="inline-flex items-center justify-center rounded-sm bg-brand px-6 py-3 font-semibold text-white transition-colors hover:bg-brand-secondary disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {isSending ? 'Sending Request…' : 'Get Quotation'}
+              </button>
+              <p className="text-xs leading-relaxed text-ink-muted">
+                Submitting displays your quotation and emails your rental request for review. It does not confirm availability or a booking.
+              </p>
+            </form>
           </div>
 
           <aside className="h-fit border border-brand-accent/70 bg-mint p-6 md:p-8">
@@ -180,17 +201,8 @@ export default function Quote() {
             <p className="mt-4 text-xs leading-relaxed text-ink-muted">
               This indicative estimate is not a final offer or booking confirmation. Availability and final pricing require review and confirmation by Smart Campus Services. Monthly, quarterly and long-term rentals require customized pricing.
             </p>
-            <Button
-              type="button"
-              onClick={openQuotation}
-              variant="secondary"
-              className="mt-6 print:hidden"
-              disabled={!hasEstimate}
-            >
-              Save Quotation / Print
-            </Button>
             {!hasEstimate && (
-              <p className="mt-3 text-xs text-ink-muted">Enter a valid buggy quantity and rental date range to prepare a quotation.</p>
+              <p className="mt-6 text-xs text-ink-muted">Enter a valid buggy quantity and rental date range to get a quotation.</p>
             )}
           </aside>
         </div>
@@ -213,8 +225,17 @@ export default function Quote() {
                 days={days}
               />
             </div>
+            {emailStatus.message && (
+              <p
+                className={`mt-6 text-sm ${emailStatus.state === 'error' ? 'text-red-700' : 'text-brand-secondary'}`}
+                role={emailStatus.state === 'error' ? 'alert' : 'status'}
+                aria-live="polite"
+              >
+                {emailStatus.message}
+              </p>
+            )}
             <div className="mt-8 flex flex-wrap gap-3 print:hidden">
-              <Button type="button" onClick={() => window.print()}>Print / Save as PDF</Button>
+              <Button type="button" onClick={() => window.print()}>Confirm</Button>
               <Button type="button" variant="secondary" onClick={() => setQuotationOpen(false)}>Close</Button>
             </div>
           </section>

@@ -1,5 +1,6 @@
 import { useId, useState } from 'react';
 import { whatsappLink } from '../../utils/config.js';
+import { formatDateMmDdYyyy } from '../../utils/date.js';
 
 export function FormField({ label, name, type = 'text', required = false, ...props }) {
   const instanceId = useId();
@@ -50,7 +51,13 @@ export default function WhatsAppEnquiryForm({ children, buttonLabel = 'Prepare W
     event.preventDefault();
     const formData = new FormData(event.currentTarget);
     const fields = Array.from(formData.entries())
-      .map(([label, value]) => `${label}: ${value}`)
+      .map(([label, value]) => {
+        const fieldValue = String(value);
+        const formattedValue = label === 'Rental Start Date' || label === 'Rental End Date'
+          ? formatDateMmDdYyyy(fieldValue)
+          : fieldValue;
+        return `${label}: ${formattedValue}`;
+      })
       .join('\n');
     const link = whatsappLink(`Hello, I would like to enquire about electric buggy rental.\n\n${fields}`);
 
